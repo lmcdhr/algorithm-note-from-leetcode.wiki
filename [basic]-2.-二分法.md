@@ -16,7 +16,7 @@
 3. 自己寻找条件：比如大山峰值题，需要用mid和mid+1两个点的值来确定mid所在位置，从而缩小范围，而非用lo和hi指针的值对比（这类题需要确定是否可以用二分，比如大山类型题中如果有相等数值，则无法用二分，只能用for循环，例如极端情况：所有数值全相同）
 ### 2. 栗子：
 1. 基础二分类（上下界找元素）34（上&下），278（下），702（未知大小数列），153（数列扭转类），154（未完成）
-2. 变种题：852（大山峰值题，162），
+2. 变种题：852（大山峰值题，162），33（扭转数列找值）
 #### 1. leetcode34. Find First and Last Position of Element in Sorted Array
 1. 题目：给予一个数列，查找某一个值在数列中的起始和终止位置，并返回两个坐标，如果未出现，返回[-1,-1]
 ```
@@ -136,3 +136,110 @@ public:
     }
 };
 ```
+#### 3.leetcode 33. Search in Rotated Sorted Array
+1. 题目：给予一个扭转(rotated)数列，寻找一个target值所在位置，如果没有，返回-1
+2. 思路：
+    1. 思路1（第一次所采用的）：通过二分法找到扭转点（方法与找扭转数列最小值相同），之后根据坐标转换（+rot再与数列长度取余（x_real=(x+rot)%n），实质是将数列在O（1）的时间扭转回正常sorted array）做二分，找到位置。这种方法比较直接，但是坐标转换当时花了一些功夫来推导，而且运行效率一般，虽然时间复杂度仍是log
+    2. 思路2：
+         1. 一步二分法，先通过与lo值比大小判断出在左半数列还是右半上（在左半边时，lo指针到mid指针部分的数列是全部排列好的，而如果是右半部分，我们不知道rot点的位置，因此两者需要分开来做if语句）
+         2. 接下来根据mid值与target值分类讨论：
+              1. 已知mid在左半边，如果>target,则有两种可能：target在左半边mid的左侧，或在右半边；我们可以根据lo值与target的大小来判断到底在哪一边：
+                    1. 如果target<lo，则说明在右半边，我们舍弃mid左侧，使lo=mid
+                    2. 如果target>lo，这说明在左半边mid的左侧，我们舍弃mid右侧部分，使hi=mid
+              2. 已知mid在左半边，如果<target,说明target在左半边mid右侧，于是我们舍弃mid左半边，使lo=mid
+              3. 已知mid在右半边，如果>target，说明target在右半边mid左侧，于是我们舍弃mid右侧，使hi=mid
+              4. 已知mid在右半边，如果<target，说明target在左半边或者在右半边mid右侧，推导方法与之前相同，我们继续使用hi与target进行大小比较从而确定位置：
+                    1. 如果target>hi，则说明在左半边，于是舍弃mid右侧，使hi=mid
+                    2. 如果target<hi，则说明在右半边mid右侧，于是舍弃mid左侧，使lo=mid
+         3. 随后检验lo和hi是否为target，不是则返回-1
+         4. 这种方法复杂度与之前相同，但是运行更快速，因为只进行一次二分，而第一种办法是两次二分      
+3. 代码：
+    1. 思路1：
+```C++
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        if(nums.size()==0)
+            return -1;
+        int lo=0;
+        int hi=nums.size()-1;
+        int rot=0;
+        while(lo+1<hi)
+        {
+            int mid=lo+(hi-lo)/2;
+            if(nums[mid]>nums[hi])
+                lo=mid;
+            else if(nums[mid]<=nums[hi])
+                hi=mid;
+        }
+        if(nums[lo]>nums[hi])
+            rot=hi;
+        int n=nums.size();
+        lo=0;
+        hi=n-1;
+        while(lo+1<hi)
+        {
+            int mid=lo+(hi-lo)/2;
+            int mid_real=(mid+rot)%n;
+            if(nums[mid_real]==target)
+                return mid_real;
+            else if(nums[mid_real]>target)
+                hi=mid;
+            else
+                lo=mid;
+        }
+        if(nums[(lo+rot)%n]==target)
+            return (lo+rot)%n;
+        if(nums[(hi+rot)%n]==target)
+            return (hi+rot)%n;
+        return -1;
+    }
+};       
+```
+     2. 思路2：
+```C++
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        if(nums.size()==0)
+            return -1;
+        int lo=0;
+        int hi=nums.size()-1;
+        while(lo+1<hi)
+        {
+            int mid=lo+(hi-lo)/2;
+            if(nums[mid]==target)
+            {
+                return mid;
+            }
+            if(nums[mid]>nums[lo])
+            {
+                if(nums[mid]>target)
+                {
+                    if(nums[lo]>target)
+                        lo=mid;
+                    else
+                        hi=mid;
+                }
+                else
+                    lo=mid;
+            }
+            else
+            {
+                if(nums[mid]>target)
+                    hi=mid;
+                else if(nums[hi]<target)
+                    hi=mid;
+                else
+                    lo=mid;
+            }
+        }
+        if(nums[lo]==target)
+            return lo;
+        if(nums[hi]==target)
+            return hi;
+        return -1;
+    }
+};
+```
+ 
