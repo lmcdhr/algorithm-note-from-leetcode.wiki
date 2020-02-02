@@ -1,8 +1,10 @@
+### 复习题：力扣236
+### 练习题：力扣
+### 未完成：一些例题的iteration方法（学完bfs后更新）
 ## 二叉树与分治
 #### 1. 目录：
 1. 要点：解题思路和注意事项
-2. 例题：力扣104，
-3. 复习题：力扣
+2. 例题：力扣104，257，1120，236，98，110，
 ### 1. 要点
 #### 1. 如何寻找解题思路：
 1. 遇到binary tree，一般都可以用recursion的方法求解，而recursion需要分别递归左右子树，于是我们主要是需要找到左右child与问题中所求结果的联系
@@ -269,4 +271,40 @@ class Solution {
 
     }
 }
+```
+#### 6. 426. Convert Binary Search Tree to Sorted Doubly Linked List
+1. 题目：给予一个BST，将其转化为一个升序链表
+2. 思路：
+     
+     BST的正序遍历本身就是一个升序数列，直接正序遍历后存入双向链表即可，不过最后要注意处理最后一个点和第一个点的连接，于是我们使用一个全局变量来记录第一个和最后一个点，以便于最后的连接
+3. 代码：
+```java
+class Solution {
+    private Node first;
+    private Node last;
+    
+    public Node treeToDoublyList(Node root) {
+        if(root == null)
+            return null;
+        helper(root);
+        last.right = first;
+        first.left = last;
+        return first;
+    }
+    
+    public void helper(Node node){
+        if(node != null){
+            helper(node.left);
+            if(last == null){
+                first = node;
+            }
+            else{
+                last.right = node;
+                node.left = last;
+            }
+            last = node;
+            helper(node.right);
+        }
+    }
+};
 ```
