@@ -211,4 +211,62 @@ class Solution {
     }
 }
 ```
+#### 5. 力扣98：Validate Binary Search Tree
+https://leetcode.com/problems/validate-binary-search-tree/ 
+
+类似题型：力扣 110.balanced binary tree
+https://leetcode.com/problems/balanced-binary-tree/submissions/
+1. 题目：给予一个二叉树，判断是否为BST
+2. 思路：
      
+      根据二叉树的定义：根节点比左子树所有点大，比右子树所有点小，不难想到分治，而且需要返回两个值：该点所构成子树的最大值max，和该点构成的子树是否为BST的bool值isbalanced，判断语句不难写，并向上递归给其parent点。不过需要一些特殊情况的考虑：
+      1. 空树：递归的返回条件
+      2. 某点的left或right child为空：
+           
+          左边为空，则min返回该点的val，右边为空，则max返回该点的val
+3. 代码：
+```java
+class ResultType{
+    public TreeNode max;
+    public TreeNode min;
+    public boolean isvalid;
+    public ResultType(boolean isvalid){
+        this.max = null;
+        this.min = null;
+        this.isvalid = isvalid;
+    }
+}
+
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return helper(root).isvalid;
+    }
+    
+    public ResultType helper(TreeNode root){
+        if(root == null)
+            return new ResultType(true);
+        
+        ResultType left = helper(root.left);
+        ResultType right = helper(root.right);
+        
+        if(left.isvalid == false || right.isvalid == false) 
+            return new ResultType(false);
+        if (left.max != null && left.max.val >= root.val) 
+            return new ResultType(false); 
+        if (right.min != null && right.min.val <= root.val)
+            return new ResultType(false);
+        
+        ResultType result = new ResultType(true);
+        if(right.max == null)
+            result.max = root;
+        else
+            result.max = right.max;
+        if(left.min == null)
+            result.min = root;
+        else
+            result.min = left.min;
+        return result;
+
+    }
+}
+```
