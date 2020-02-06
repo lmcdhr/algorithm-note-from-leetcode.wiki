@@ -1,10 +1,13 @@
-### 复习题：力扣236
-### 练习题：力扣
+### 复习题：力扣236，173，450
+### 练习题：all done
 ### 未完成：一些例题的iteration方法（学完bfs后更新）
 ## 二叉树与分治
 #### 1. 目录：
 1. 要点：解题思路和注意事项
-2. 例题：力扣104，257，1120，236，98，110，
+2. 例题：
+     1. 利用分治的二叉树基础：力扣104，257，1120，236，
+     2. 分治BST：98，110，
+     3. BST基础操作（遍历，增，删，查，插，successor）：426，173，285，510，701，450
 ### 1. 要点
 #### 1. 如何寻找解题思路：
 1. 遇到binary tree，一般都可以用recursion的方法求解，而recursion需要分别递归左右子树，于是我们主要是需要找到左右child与问题中所求结果的联系
@@ -307,4 +310,144 @@ class Solution {
         }
     }
 };
+```
+#### 7. 力扣173. Binary Search Tree Iterator
+https://leetcode.com/problems/binary-search-tree-iterator/
+1. 题目： 给予一个BST类，写出两个函数next和havenext，next返回下一个最小的值（一次返回一个），havenext返回是否还有下一个值可供输出
+2. 思路：
+       
+      1. 思路1：遍历一遍BST，将结果记录进list或链表中，设置全局变量记录index，一次输出一个，index++，根据index和array.size判断是否还有下一个值可以输出。缺点：需要额外空间记录bst，空间复杂度n
+
+      2. 思路2：利用stack：
+            1. 在构造函数中，从root一路遍历到最左侧子节点（leftmost函数），这是从root到最小点（第一个输出的点）的路径，分别压入栈
+            2. 每次执行next：输出栈顶函数，并判断该点是否有右子节点，如果有，将右子节点作为参数传入leftmost函数（解释：当我们遍历到一个点时，按照BST结点的属性及大小关系（题目要求从小到大输出），我们的输出顺序应该是：结点的左子节点->结点自己->结点右子节点->结点的parent，因此当我们输出完一个结点自己后，应该先判断他的右子节点是否存在，而且判断他右子节点是否存在子树，这些结点的数值都比该结点的parent点小，需要提前输出）
+            3. 根据目前栈是否为空判断是否有next
+3. 代码：（仅给出第二种思路，第一种思路不会写请去吃蝙蝠刺身自行了断）
+```java
+class BSTIterator {
+    
+    Stack<TreeNode> stack;
+    public BSTIterator(TreeNode root) {
+        this.stack = new Stack<TreeNode>();
+        this.get_left(root);
+    }
+
+    private void get_left(TreeNode node){
+        while(node != null){
+            this.stack.push(node);
+            node = node.left;
+        }
+    }
+
+    /** @return the next smallest number */
+    public int next() {
+        TreeNode temp = this.stack.pop();
+        if(temp.right != null){
+            this.get_left(temp.right);
+        }
+        return temp.val;
+    }
+    
+    /** @return whether we have a next smallest number */
+    public boolean hasNext() {
+        return !this.stack.isEmpty();
+    }
+}
+
+```
+#### 8.力扣285&510. find successor
+https://leetcode.com/problems/inorder-successor-in-bst/
+
+https://leetcode.com/problems/inorder-successor-in-bst-ii/
+1. 题目：
+都是在BST中查找一个node的successor，285是给予root点和每个点的左右子结点，510是不给予root点，但给予每个点的左右子节点和parent结点
+2. 思路：
+
+     1. 给予root，则从root开始遍历，如果val>node.val,则记录这一点，并去左子树，如果<=，则去右子树，直到遍历到null返回，记录的点即为答案
+     2. 不给予root，但是给予parent，则答案很明了；1.该点右子树的最左子节点，2.如果没有右子树，则是parent点
+3. 代码：略~ #doge
+
+#### 9.力扣701. Insert into a Binary Search Tree
+https://leetcode.com/problems/insert-into-a-binary-search-tree/
+1. 题目：给予一个BST，一个值val，将该值插入树中，使得新树仍为BST
+2. 思路：
+
+      本题重点是掌握这种递归层层返回的写法
+      1. iteration写法，node.val>val,去左子节点，否则去右子节点，直到node为null，生成新结点，插入该位置
+      2. recursion写法：跳出条件：节点为空，直接生成新节点；如果val>=node.val，则递归生成node的右子节点，将node.right作为参数传入递归，< node.val时亦然，最后返回root
+3. 代码：递归版本
+```java
+class Solution {
+    public TreeNode insertIntoBST(TreeNode root, int val) {
+        if(root == null)
+            return new TreeNode(val);
+        
+        if(val >= root.val){
+            root.right = insertIntoBST(root.right, val);
+        }
+        else{
+            root.left = insertIntoBST(root.left, val);
+        }
+        
+        return root;
+    }
+    
+}
+```
+#### 10. 力扣450. Delete Node in a BST
+1. 题目：给予一个BST，和一个值key，找到值为key的点，如果找到了，删除这个点，生成一个新的BST，返回root
+2. 思路：
+     
+      树的题，无非是根据一定限制条件遍历，在本题遍历过程中，无非有以下五种情况：
+      1. key值不等于node.val && key< node.val: 递归返回一个新的重新遍历的左子树，将左子树当做参数传入函数中
+      2. key值不等于node.val && key> node.val: 递归返回一个新的右子树
+      3. key = node.val && node左右结点都为空：直接删除该结点
+      4. key = node.val && node左右有一个结点为空：用node的唯一子节点替代node，并删除node
+      5. key = node.val && node左右子节点都不为空：
+            1. 找successor（右子树最左节点）并记录successor的parent点（之后根据parent点是否就是node，替换结点时有不同操作）
+            2. 将node替换为successor（如果parent点不是node，还需要额外两步，具体见代码）
+            3. 返回successor，结束递归
+      时间复杂度：从根节点到key值结点的succes，一次向下走一层，因此是log（h），h为key值结点的successor的高度
+3. 代码：
+```java
+class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+        if(root == null){
+            return null;
+        }
+        if(root.val > key){
+            root.left = this.deleteNode(root.left, key);
+        }
+        else if(root.val < key){
+            root.right = this.deleteNode(root.right, key);
+        }
+        else{
+            TreeNode new_root = null;
+            if(root.left == null){
+                new_root = root.right;
+            }
+            else if(root.right == null){
+                new_root = root.left;
+            }
+            else{
+                TreeNode parent = root;
+                new_root = root.right;
+                while(new_root.left != null){
+                    parent = new_root;
+                    new_root = new_root.left;
+                }
+                
+                if(parent != root){
+                    parent.left = new_root.right;
+                    new_root.right = root.right;
+                }
+                new_root.left = root.left;
+            }
+            root.left = null;
+            root.right = null;    
+            return new_root;
+        }
+        return root;
+    }
+}
 ```
