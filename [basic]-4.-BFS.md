@@ -1,11 +1,12 @@
+### 未完成：力扣444
 ## BFS 
 ### outline:
 #### 1. 应用场景
 #### 2. 要点
 #### 3. 例题
-1. 树类：
-2. (图)拓扑类：大公司OA必考题！
-3. 图(棋盘)类：
+1. 树类：力扣102，103，107，297，261（层序遍历）
+2. (图)拓扑类：大公司OA必考题！力扣207，210，444（拓扑排序）
+3. 棋盘矩阵类：力扣133（图的遍历），200（矩阵棋盘）
 
 ### 1. 应用场景
 #### 1. 图的遍历：
@@ -27,6 +28,7 @@
 #### 3. 时间复杂度和空间复杂度
 1. 时间：整个bfs遍历所有点一次，一般为O(n)
 2. 空间：一般情况下会存储所有点，或者边（点与点之间的关系），一般为O(n)
+
 ### 3. 例题
 #### 1. 二叉树层级遍历类：力扣103（类似题目：102，107）
 https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/
@@ -161,15 +163,15 @@ https://leetcode.com/problems/graph-valid-tree/
        2. 所有点连通
        3. 无环
 3. 思路：
+     
+     根据上面给的性质，我们分别进行验证即可，其实点和边的数量不做判断也可，因为当这一点不满足时，其他两点也必然不同时满足（自己画图推导一下即可知道）
+     1. 最好验证的就是第一点，虽然我们说了不需要判断，但是放于程序起始，可以迅速得出一些return false的情况，可以在一定程度上加快解题运行速度
+     2. 所有点连通，这里我们使用bfs，主要思路是查看从根节点开始是否能遍历到所有的点
+           1. 先准备点喝neighbor的数据，使用hashmap记录，key值是点，value是每个点的neighbor组成的set（去重）
+           2. 从根节点开始使用基础的bfs遍历，每处理完一个点，将这个点置入result array，最后判断result的size和给予的点的数量是否相同，即可知晓是否连通（是否遍历到了所有的点）
+     3. 是否有环：在bfs中，我们会将处理完的点置入array，但是如果这个点已经在array中出现过，便说明有环，我们直接return false
        
-       根据上面给的性质，我们分别进行验证即可，其实点和边的数量不做判断也可，因为当这一点不满足时，其他两点也必然不同时满足（自己画图推导一下即可知道）
-       1. 最好验证的就是第一点，虽然我们说了不需要判断，但是放于程序起始，可以迅速得出一些return false的情况，可以在一定程度上加快解题运行速度
-       2. 所有点连通，这里我们使用bfs，主要思路是查看从根节点开始是否能遍历到所有的点
-              1. 先准备点喝neighbor的数据，使用hashmap记录，key值是点，value是每个点的neighbor组成的set（去重）
-              2. 从根节点开始使用基础的bfs遍历，每处理完一个点，将这个点置入result array，最后判断result的size和给予的点的数量是否相同，即可知晓是否连通（是否遍历到了所有的点）
-       3. 是否有环：在bfs中，我们会将处理完的点置入array，但是如果这个点已经在array中出现过，便说明有环，我们直接return false
-       
-       注意：我们准备所有的点及其neighbor时，因为是给予的是无向边，我们需要将两个点分别加入到两个点对应的neighbor set中，这就造成了一定的重复，但是我们又不能不这样做，因为这是个无向的图，而且我们不知道两个点哪个先被遍历到，如果先遍历到的那个点的neighbor set中，没有记录另外一个点，那么这两个点的连通性就被错误的判断为不连通了；但是在bfs中，我们处理完这两点中其中的一个点，我们已经知晓这两点是连通的，便可以在另一个点的neighbor set中将这个重复删除，以节省时间
+     注意：我们准备所有的点及其neighbor时，因为是给予的是无向边，我们需要将两个点分别加入到两个点对应的neighbor set中，这就造成了一定的重复，但是我们又不能不这样做，因为这是个无向的图，而且我们不知道两个点哪个先被遍历到，如果先遍历到的那个点的neighbor set中，没有记录另外一个点，那么这两个点的连通性就被错误的判断为不连通了；但是在bfs中，我们处理完这两点中其中的一个点，我们已经知晓这两点是连通的，便可以在另一个点的neighbor set中将这个重复删除，以节省时间
 
 4. 代码：
 ```java
@@ -211,3 +213,126 @@ class Solution {
     }
 }
 ```
+
+#### 4. 图中的基础bfs遍历：力扣133. Clone Graph
+1. 题目：给予一个起始点，他具体化于node类，里面保存了点的val和他的neighbor组成的arraylist，要求deep copy这个图，返回新的起始点
+2. 思路：
+     
+     本题的要点在于使用bfs从起始点开始遍历一个图，获取所有的node和其对应的neighbor array
+     1. 从一个点开始，建立linkedlist，所有点的集合nodelist和以及新点旧点对应关系的hashmap，和一般bfs一样，每次poll一个点，判断我们是否已经获取了这个点，如果没有，则将这个点置入nodelist，用for循环将该点所有的neigh置入新的neighbor list，并将neighbor置入linkedlist中继续向下一层遍历
+     2. 接下来deep copy，现在我们获取了所有点nodelist，以及他的所有neighbor组成的array，我们只需要每次从nodelist提取一个点，新建一个node类的对象，copy所有信息进去即可，不过需要注意的是，我们copy neighbor的时候，进入新的neighbor set的必须是对应的新建立的node对象，第一次做的时候没有注意到这个问题
+
+3. 代码：
+```java
+class Solution {
+    public Node cloneGraph(Node node) {
+        if(node == null){
+            return node;
+        }
+        
+        // 1. get all the nodes into a list using bfs
+        List<Node> nodelist = new ArrayList<Node>();
+        nodelist = getNodes(node);
+        
+        // 2. copy nodes
+        Map<Node, Node> map = new HashMap<Node, Node>();
+        for(Node nodes: nodelist){
+            map.put(nodes, new Node(nodes.val));
+        }
+        
+        // 3. copy neighbours
+        for(Node nodes: nodelist){
+            Node new_node = map.get(nodes);
+            for(Node neigh: nodes.neighbors){
+                Node new_neigh = map.get(neigh);
+                new_node.neighbors.add(new_neigh);
+            }
+        }
+        
+        return map.get(node);
+    }
+    
+    private ArrayList<Node> getNodes(Node node){
+        ArrayList<Node> nodelist = new ArrayList<Node>();
+        
+        Queue<Node> todo = new LinkedList<Node>();
+        todo.add(node);
+        nodelist.add(node);
+        
+        while(!todo.isEmpty()){
+            Node node1 = todo.poll();
+            for(Node neigh : node1.neighbors){
+                if(nodelist.contains(neigh)){
+                    continue;
+                }
+                todo.add(neigh);
+                nodelist.add(neigh);
+            }
+        }
+        
+        return nodelist;
+    }
+}
+```
+
+#### 5. 拓扑排序：力扣207. Course Schedule（类似题型：210）
+https://leetcode.com/problems/course-schedule/
+1. 给予课程的数量，和一个二维数组，里面每一个小数组包含了一个课程和他的先修课（prerequisite），在上一个课程之前，必须先上他的先修课，现在要求我们按照给予的课程顺序以及课程数量，判断是否可以完成所有的课程
+2. 拓扑类问题的基本思路：
+      1. 拓扑排序的基本要求是：图是一个有向无环图，需要先对图本身进行判断
+      2. 一般我们需要利用每个点的入度 indegree作为是否将一个点置入queue（是否到达了下一层）的条件，一般情况，在一个点的入度为0的时候，代表这个点是目前这个图的起始点，因为没有从另一个点出发，到达这个点的边了（入度的定义），所以我们每处理完一个点，需要将他所有neighbor的入度-1， 我们便可以从中查找入度为0（下一层）的点，继续向下进行遍历
+      3. 由此我们可知，拓扑排序之前，我们需要准备图的点和neighbor信息，以及每个点的indegree，并且通过indegree筛选出一批起始点，从这些起始点开始bfs
+3. 本题出现的问题：
+   
+     做这道题的时候，对于java数据结构的使用出现了问题，尤其是数组和arraylist的格式问题
+4. 延展：
+      1. leetcode210：不但需要判断，而且输出这个拓扑排序，我们每次处理完一个点后，按序将其记录在一个array中即可
+      2. 但是210中，题目给出了限定条件:只有一个起始课程（只有一个拓扑排序序列），因此可以使用bfs，但是如果有多个起点，则使用dfs，遍历所有起始课程更为方便
+5. 代码：
+```java
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        
+        List[] neighbors = new ArrayList[numCourses];
+        int[] indegree = new int[numCourses];
+        for(int i=0; i<numCourses; i++){
+            neighbors[i] = new ArrayList();
+        }
+        
+        // get indegree, add neighbors
+        for(int i=0; i<prerequisites.length; i++){
+            int pre = prerequisites[i][0];
+            int after = prerequisites[i][1];
+            neighbors[pre].add(after);
+            indegree[after]++;
+        }
+        
+        //get the start point;
+        Queue<Integer> todo = new LinkedList<Integer>();
+        for(int i=0; i<indegree.length;i++){
+            if(indegree[i] == 0){
+                todo.add(i);
+            }
+        }
+        
+        //bfs
+        List<Integer> finished = new ArrayList<Integer>();
+        while(!todo.isEmpty()){
+            int course = todo.poll();
+            for(int i=0; i<neighbors[course].size();i++){
+                int neigh = (int)neighbors[course].get(i);
+                indegree[neigh]-- ;
+                if(indegree[neigh] == 0){
+                    todo.add(neigh);
+                }
+            }
+            finished.add(course);
+        }
+            
+        return finished.size() == numCourses;     
+    }
+}
+```
+#### 6. 变种拓扑：力扣444. Sequence Reconstruction
+#### 7. 矩阵BFS：力扣200. Number of Islands
+1. 
