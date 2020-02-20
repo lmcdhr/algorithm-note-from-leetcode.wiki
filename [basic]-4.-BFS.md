@@ -6,7 +6,7 @@
 #### 3. 例题
 1. 树类：力扣102，103，107，297，261（层序遍历）
 2. (图)拓扑类：大公司OA必考题！力扣207，210，444（拓扑排序）
-3. 棋盘矩阵类：力扣133（图的遍历），200（矩阵棋盘连通块），130，286，317（连通块及变种），
+3. 棋盘矩阵类：力扣133（图的遍历），200（矩阵棋盘连通块），130，286，317（连通块及变种），127，1197（最短路径长度）
 
 ### 1. 应用场景
 #### 1. 图的遍历：
@@ -476,18 +476,19 @@ class Solution {
     
 }
 ```
-#### 9. 抽象bfs最短路径：力扣1197. Minimum Knight Moves
+#### 9. 抽象bfs最短路径之一：力扣1197. Minimum Knight Moves
 https://leetcode.com/problems/minimum-knight-moves/
 1. 题目：给予一个无限大棋盘位于中心的🐎，马走日（一个坐标变1，另一个变2，一共8中不同变化），以及一个终点坐标，求这个🐎走到终点最快需要几步？
 2. 思路：
   
-       棋盘（矩阵）求最短路径的长度，不难想到bfs，但是棋盘无限大，如果对所有方向进行bfs，必定会产生大量无用路径，于是这道题的难点在于对程序的优化，其实就是对不必要情况的省略问题
-       1. 棋盘类似坐标轴，共有四个象限，不过这四个象限互相对称，而且终点坐标只可能存在于某一个象限中，于是我们可以将所有的问题转移到第一象限中来；具体做法为，将矩阵的范围限制为正数坐标，将终点坐标取绝对值
-       2. 但是这种做法会使一些情况失效，比如我们任取一个距离x轴和y轴距离为1的点（1，1），最优解是从原点先走到第二象限的（-1，2），随后往回走到（1，1），但是如果我们只是使用第一象限的坐标，最优解便被砍掉了，于是我们发现必须为两个坐标轴各加上-1以满足这些距离坐标轴为1的情况；那需不需要增加-2或其他呢？并不用，画图便可知
-       在进行了优化之后，我们便开始bfs，这里还有另外一步优化，我们可以同时从起点和终点开始bfs，这样把时间复杂度从8的l次方（l是路径长度）优化到了8的二分之l次方，效果非常明显，但是答案的程序并没有给出，不过在下一题word ladder中，给出了这种优化办法；现在我们开始答题：
-       1. 转化终点坐标，从起点开始进行bfs
-       2. 每次走8个方向（🐎走日）获取合法的neighbors，距离++
-       3. 如果走到了终点坐标，输出距离+1即为最短距离；
+     棋盘（矩阵）求最短路径的长度，不难想到bfs，但是棋盘无限大，如果对所有方向进行bfs，必定会产生大量无用路径，于是这道题的难点在于对程序的优化，其实就是对不必要情况的省略问题
+     1. 棋盘类似坐标轴，共有四个象限，不过这四个象限互相对称，而且终点坐标只可能存在于某一个象限中，于是我们可以将所有的问题转移到第一象限中来；具体做法为，将矩阵的范围限制为正数坐标，将终点坐标取绝对值
+     2. 但是这种做法会使一些情况失效，比如我们任取一个距离x轴和y轴距离为1的点（1，1），最优解是从原点先走到第二象限的（-1，2），随后往回走到（1，1），但是如果我们只是使用第一象限的坐标，最优解便被砍掉了，于是我们发现必须为两个坐标轴各加上-1以满足这些距离坐标轴为1的情况；那需不需要增加-2或其他呢？并不用，画图便可知
+
+     在进行了优化之后，我们便开始bfs，这里还有另外一步优化，我们可以同时从起点和终点开始bfs，这样把时间复杂度从8的l次方（l是路径长度）优化到了8的二分之l次方，效果非常明显，但是答案的程序并没有给出，不过在下一题word ladder中，给出了这种优化办法；现在我们开始答题：
+     1. 转化终点坐标，从起点开始进行bfs
+     2. 每次走8个方向（🐎走日）获取合法的neighbors，距离++
+     3. 如果走到了终点坐标，输出距离+1即为最短距离；
 3. 代码：
 ```java
 class Solution {
@@ -526,6 +527,77 @@ class Solution {
             count++;
         }
         return -1;
+    }
+}
+```
+#### 10. 抽象bfs最短路径之二：力扣127. Word Ladder
+https://leetcode.com/problems/word-ladder/
+1. 题目：给予一个起始单词begin，一个结束单词end，以及一个单词的list，那么从起始单词begin开始，中间每次只改变单词的某一个字母（任意一位），且改变后的单词必须出现在list中，最终达到结束单词end，最短需要几次变换？
+2. 思路：
+
+      这道题虽然给出的是单词，但是其实单词每次变换一个字母，便是图从一个点达到其neighbors的过程，只不过从图中的上下左右变成了单词中的某一位字母变化，由此我们可知，一个单词的neighbors可能有26*l个（l为单词长度）得知这个思路，我们仍需要注意以下事项
+      1. 单词的变换其实是一个无向有环图，因为我这次变了一位，下次可能变回来，这就造成的loop，我们需要一个visited set帮助我们保证不会重复访问
+      2. 这道题每个单词要遍历26*l次邻居，时间复杂度很大，是26*l*n（n是路径长度），我们可以从起点和终点同时出发，使数量级下降一半，加快进程
+      3. 字符串的处理，char[] 更为快捷
+    
+      接下来我们开始答题：
+      1. 建立两个set和queue，分别处理从起点和终点开始的两条路径
+      2. 开始bfs，不过要加入一个begin和end参数互换的小程序（实现从两边开始依次处理），bfs过程中注意去重的问题
+      3. 如果在下一步遇到了上一步处理的单词，返回step+1，如果程序结束了都没有遇到，则说明没有合法路径，返回0
+
+3. 代码：
+```java
+class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+        
+        int n = beginWord.length();
+        if(n!=endWord.length() || endWord == null || beginWord == null || !wordList.contains(endWord)){
+            return 0;
+        }        
+           
+        Set<String> begin = new HashSet<String>();
+        Set<String> end = new HashSet<String>();
+        Set<String> finished = new HashSet<String>();
+        Set<String> wordlist = new HashSet<String>(wordList);
+        begin.add(beginWord);
+        end.add(endWord);
+        finished.add(beginWord);
+        finished.add(endWord);
+
+        int step = 1;
+        while(!begin.isEmpty() && !end.isEmpty()){
+            
+            if(begin.size() > end.size()){
+                Set<String> set = begin;
+                begin = end;
+                end = set;
+            }
+            Set<String> layer = new HashSet<String>();
+
+            for(String doing: begin){
+                char[] chs = doing.toCharArray();
+                
+                for(int i=0; i<n; i++){
+                    for(char t = 'a'; t<'z'; t++){
+                        char old = chs[i];
+                        chs[i] = t;
+                        String new_doing = String.valueOf(chs);
+                        if(end.contains(new_doing)){
+                            return step+1;
+                        }
+                        if(wordlist.contains(new_doing) && !finished.contains(new_doing)){
+                            finished.add(new_doing);
+                            layer.add(new_doing);
+                        }
+                        chs[i] = old;
+                    }
+                }
+            }
+            begin = layer;
+            step ++;
+        }
+        return 0;
+        
     }
 }
 ```
