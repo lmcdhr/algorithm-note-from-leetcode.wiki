@@ -6,14 +6,14 @@
 #### 3. 例题
 1. 树类：力扣102，103，107，297，261（层序遍历）
 2. (图)拓扑类：大公司OA必考题！力扣207，210，444（拓扑排序）
-3. 棋盘矩阵类：力扣133（图的遍历），200（矩阵棋盘）
+3. 棋盘矩阵类：力扣133（图的遍历），200（矩阵棋盘连通块），130，286，317（连通块及变种），
 
 ### 1. 应用场景
 #### 1. 图的遍历：
 1. 二叉树的层级遍历（level order traversal）：层级遍历，树的序列化与反序列化，树的性质
 2. 拓扑排序（topological sorting）（有向无环图）
 3. 连接面问题（connected component）
-#### 2. 图的最短路径
+#### 2. 图的最短路径（bfs求最短路径的长度，dfs是遍历出所有的路径，如果需要所有的最短路径，则需要dfs+bfs，栗子请看dfs的word ladder2一题）
 
 ### 2. 要点
 #### 1. 对比dfs：
@@ -25,6 +25,7 @@
 3. 跳出遍历的条件一般是queue不为空，当然，结合题意可以加入其它限制条件
 4. bfs实现的核心问题（非官方说法，自己的感觉）是如何筛选置入queue中的元素，否则在遍历树时，很容易走到null pointer，这一问题在树的序列化一题中尤为明显。
 5. 如果需要分层输出或存储，则需要加入一次额外的for循环，循环次数是queue.size()；因为在这个for循环之后，我们每次处理完一层后，都会将下一层的所有数据存入queue并poll完上一层数据
+6. 一些问题中，尤其是无向图或者无法确定是否有环的图，我们需要加入一个set，名为visited，里面存储我们已经访问过的元素，并在bfs内部加入判断语句判断是否当前处理的元素已经被访问过，这样可以防止图中的loop
 #### 3. 时间复杂度和空间复杂度
 1. 时间：整个bfs遍历所有点和边走一次：树上O(n)；图上O(m(边)+n(点))，但是图上一般边>点，最坏情况O(n²)，因为边的数量最多是n²
 2. 空间：一般情况下会存储所有点，或者边（点与点之间的关系），一般为O(n)
@@ -334,5 +335,197 @@ class Solution {
 }
 ```
 #### 6. 变种拓扑：力扣444. Sequence Reconstruction
-#### 7. 矩阵BFS：力扣200. Number of Islands
-1. 
+#### 7. 矩阵BFS：力扣200. Number of Islands（类似题目：力扣130.Surrounded Regions）
+https://leetcode.com/problems/number-of-islands/
+https://leetcode.com/problems/surrounded-regions/
+1. 题目：不知道的，不如回家卖红薯
+2. 注意事项：
+      1. 每个点的坐标储存，使用新建的Coordinate类
+      2. graph中的BFS中获取四个不同方向的neighbor，要学会使用方向向量（见代码）
+3. 思路：（BFS解法）
+      1. 这道题的思路可以抽象为在一个二维矩阵（图）中获取连通块问题
+      2. 我们从第一个为1的点出发，使用bfs遍历其在图边境之内的neighbor，每遍历到一个值也为1的点，将其置为0，并在bfs结束的时候将count++，意为找到了并遍历完了一个连通块
+      3. 遍历搜索其余剩下的值为1的点，使用同样的方法，直至找不到值为1的点，返回count即为连通块数量
+4. 代码：
+```java
+class Coordinate{
+    public int x;
+    public int y;
+    public Coordinate(int x, int y){
+        this.x = x;
+        this.y = y;
+    }
+}
+
+class Solution {
+    
+    public int numIslands(char[][] grid) {
+        if(grid == null || grid.length == 0 || grid[0].length == 0){
+            return 0;
+        }
+        
+        int n = grid.length;
+        int m = grid[0].length;
+        int res = 0;
+        
+        for(int i=0; i<n; i++){
+            for(int j=0; j<m; j++){
+                if (grid[i][j] == '1'){
+                    Coordinate cor = new Coordinate(i,j);
+                    this.bfs(cor,grid);
+                    res ++;
+                }
+            }
+        }
+        
+        return res;
+    }
+    
+    public void bfs(Coordinate cor, char[][] grid){
+        int[] direction_x = {0,1,0,-1};
+        int[] direction_y = {1,0,-1,0};
+        int x = cor.x;
+        int y = cor.y;
+        grid[x][y] = '0';
+        
+        Queue<Coordinate> todo = new LinkedList<Coordinate>();
+        todo.add(cor);
+        while(!todo.isEmpty()){
+            Coordinate doing = todo.poll();
+            for(int i = 0; i<4; i++){
+                Coordinate new_cor = new Coordinate(doing.x+direction_x[i], doing.y+direction_y[i]);
+                if(this.inbound(new_cor, grid) && grid[new_cor.x][new_cor.y] == '1'){
+                    todo.add(new_cor);
+                    grid[new_cor.x][new_cor.y] = '0';
+                }
+            }
+        }
+    }
+    
+    public boolean inbound(Coordinate cor, char[][] grid){
+        
+        int x = cor.x;
+        int y = cor.y;
+        int m = grid.length;
+        int n = grid[0].length;
+        if(x<0 || y<0 || x>m-1 || y>n-1){
+            return false;
+            
+        }
+        else {
+            return true;
+        }
+    }
+}
+```
+#### 8. 变种连通块：力扣286. Walls and Gates （进阶题型：力扣317. Shortest Distance from All Buildings）
+https://leetcode.com/problems/walls-and-gates/
+https://leetcode.com/problems/shortest-distance-from-all-buildings/
+1. 题目：用一个二维矩阵模拟一个平面地图，其中0代表gate，Integer.maxValue（INF）代表空地，-1代表墙，墙不可穿过，只能绕行，返回这个矩阵，且将每个空地到最近的gate的距离更新到矩阵中，如果无法达到gate，值保持INF不变
+2. 思路：
+      
+     一般的连通块问题，写出一个for循环从第一个连通点开始即可，然而本题中，要求输出每个点到一个gate的最短距离，于是我们便不能从某一个连通点开始，需要一次性将所有gate的坐标置入queue，随后每次处理距离这些gate距离相同的INF点（同一个层级的neighbor），而被遍历到的INF点，便注定了第一次被遍历到的时候，所获得的level（层次）便是到gate的最短距离，因为我们从距离gate最近的第一层，一直遍历到最后一层，逐层递进，所以第一次获得的值必定是最小值，具体思路可以化解为：
+     1. 遍历整个图，将值为0的gate置入queue
+     2. 进行bfs，将neighbor中的INF点的值置为上一层点的值+1，不过在bfs中需要加入判断条件，即需要更新值的点的值必须是INF，既不能是gate或者是墙，也不能已经被赋过值（会造成不是最短距离的问题），且必须在矩阵的范围内，完毕后将该点置入queue
+     3. queue中的元素遍历完毕，返回新的矩阵
+3. 力扣317 思路：（代码就不给出了）
+     
+     这道题的本质与286并无区别，找到一个距离所有出口最近的点，无非就是将单纯的距离最近的出口，变为距离所有出口距离的加和，于是我们我们需要额外准备一个二维矩阵保存距离，以及一个访问次数矩阵visited确保图的连通性（里面保存每个点被访问的次数，如果一个点可以达到所有n个出口，那么这个矩阵中对应的点的数值应该==n）；除此之外，我们需要做的只是 bfs遍历每个出口，并将距离（层级）加入到距离矩阵
+     1. 准备好距离矩阵和visited矩阵，for循环寻找到一个出口点
+     2. 进行bfs层级遍历（需要size的for循环，286不需要for循环是因为起点自身的值就是0，直接+1进行利用即可），需要确保不重复访问一个neighbor点，且neighbor点在矩阵范围内，将每一层内的点的distance值进行更新，处理之后，在对应的visited矩阵中将访问次数+1
+     3. 遍历完所有出口点，这时获得了一个所有点距离所有出口的距离加和，遍历访问矩阵和原矩阵，原矩阵中每个为0（空地）的点，visited中对应的值应该等于出口的数量，意为可以达到全部出口，并通过打擂台的方式获取最短distance，如果找不到visited达标的点，说明任何一个点都无法达到所有出口，返回-1
+4. 代码：
+```java
+class Solution {
+    
+    static int MAX = 2147483647;
+    
+    public void wallsAndGates(int[][] rooms) {
+        int m = rooms.length;
+        if(rooms == null || m == 0){
+            return;
+        }        
+        int n = rooms[0].length;
+        
+        Queue<int[]> todo = new LinkedList<int[]>();
+        for(int i=0; i<m; i++){
+            for(int j=0; j<n; j++){
+                if(rooms[i][j] == 0){
+                    todo.add(new int[]{i,j});
+                }
+            }
+        }
+        
+        int[] direction_X = {0,1,0,-1};
+        int[] direction_Y = {1,0,-1,0};
+        while(!todo.isEmpty()){
+            int[] doing = todo.poll();
+            for(int i=0; i<4; i++){
+                int x = doing[0] + direction_X[i];
+                int y = doing[1] + direction_Y[i];
+                if(x<0 || y<0 || x>m-1 || y>n-1 || rooms[x][y] != this.MAX){
+                    continue;   
+                }
+                else{
+                    rooms[x][y] = rooms[doing[0]][doing[1]] + 1;
+                    todo.add(new int[]{x,y});
+                }
+            }
+        }    
+    }
+    
+}
+```
+#### 9. 抽象bfs最短路径：力扣1197. Minimum Knight Moves
+https://leetcode.com/problems/minimum-knight-moves/
+1. 题目：给予一个无限大棋盘位于中心的🐎，马走日（一个坐标变1，另一个变2，一共8中不同变化），以及一个终点坐标，求这个🐎走到终点最快需要几步？
+2. 思路：
+  
+       棋盘（矩阵）求最短路径的长度，不难想到bfs，但是棋盘无限大，如果对所有方向进行bfs，必定会产生大量无用路径，于是这道题的难点在于对程序的优化，其实就是对不必要情况的省略问题
+       1. 棋盘类似坐标轴，共有四个象限，不过这四个象限互相对称，而且终点坐标只可能存在于某一个象限中，于是我们可以将所有的问题转移到第一象限中来；具体做法为，将矩阵的范围限制为正数坐标，将终点坐标取绝对值
+       2. 但是这种做法会使一些情况失效，比如我们任取一个距离x轴和y轴距离为1的点（1，1），最优解是从原点先走到第二象限的（-1，2），随后往回走到（1，1），但是如果我们只是使用第一象限的坐标，最优解便被砍掉了，于是我们发现必须为两个坐标轴各加上-1以满足这些距离坐标轴为1的情况；那需不需要增加-2或其他呢？并不用，画图便可知
+       在进行了优化之后，我们便开始bfs，这里还有另外一步优化，我们可以同时从起点和终点开始bfs，这样把时间复杂度从8的l次方（l是路径长度）优化到了8的二分之l次方，效果非常明显，但是答案的程序并没有给出，不过在下一题word ladder中，给出了这种优化办法；现在我们开始答题：
+       1. 转化终点坐标，从起点开始进行bfs
+       2. 每次走8个方向（🐎走日）获取合法的neighbors，距离++
+       3. 如果走到了终点坐标，输出距离+1即为最短距离；
+3. 代码：
+```java
+class Solution {
+    
+    private final int[][] DIRECTION = new int[][]{{2,1},{2,-1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,2},{-1,-2}};
+    
+    public int minKnightMoves(int x, int y) {
+        
+        x = Math.abs(x);
+        y = Math.abs(y);
+        
+        Queue<int[]> todo = new LinkedList<>();
+        todo.add(new int[]{0,0});
+        
+        Set<String> finished = new HashSet<String>();
+        finished.add("0,0");
+        
+        int count = 0;
+        while(!todo.isEmpty()){
+            int size = todo.size();
+            for(int i=0; i<size; i++){
+                int[] doing = todo.poll(); 
+                if(doing[0] == x && doing[1]==y){
+                    return count;
+                }
+                for(int[] direc: DIRECTION){
+                    int new_x = doing[0] + direc[0];
+                    int new_y = doing[1] + direc[1];
+                    if(!finished.contains(new_x+","+new_y) && new_x >= -1 && new_y >= -1 ){
+                        todo.add(new int[]{new_x, new_y});
+                        finished.add(doing[0]+","+doing[1]);
+                    }
+                }
+                
+            } 
+            count++;
+        }
+        return -1;
+    }
+}
+```
