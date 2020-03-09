@@ -1,6 +1,6 @@
 ## Data Structure
 ```
-### outline
+outline
 1. array和linkedlist的介绍以及对比
 2. 基本题型以及操作
 3. 栗子
