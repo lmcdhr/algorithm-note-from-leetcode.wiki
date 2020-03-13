@@ -154,8 +154,204 @@ class Solution {
     }
 }
 ```
+#### 2. 求中点
+#### 综合操作题： leetcode143. Reorder List
+https://leetcode.com/problems/reorder-list/
+1. 题目： 给予一个链表head，要求重新整理链表，从L: L0→L1→…→Ln-1→Ln变为L0→Ln→L1→Ln-1→L2→Ln-2→…
+2. 思路：
 
-      1. 本题第一个要点是每k个点翻转时，这k个点首尾两端的处理，我们需要根据上一题中的注意事项，额外记录前一个点，并在循环中每次返回这个点，作为下一个循环的开始
-      2. 本题第二个要点是如果k大于链表的长度怎么办，我们可以推导，如果翻转长度k==链表长度l，则实际链表没有翻转则跟k=2（k%l）一样，我们也按照这个思路处理
+      1. 从两头开始变换，最终会在链表的中间结束，所以我们先找到链表的中点，作为结束循环的标志
+      2. 我们从尾部，无法向前取用，因此我们需要将mid至tail的部分全部取反，以满足从尾往中间取用的要求
+      3. 之后的事情就是从头开始，使用双指针，依次取用头尾元素，直至tail指针到达mid
+3. 链表求中间点并获得tail的问题：
 
+      链表有很多需要分别从头尾进行操作的题，而从尾部往头部无法实现，因为我们只有next指针没有pre，所以求中点配合取反的操作在这些题中较为常见；其中求中点的步骤：
+      1. 建立两个指针，一快一慢，慢指针一次走一个next，快指针两个next，快指针为null或者next为null 或者next.next为null时，慢指针所在位置即为中点（如果链表有偶数个元素，则所在位置在中线的前一个元素）
+      2. 如果链表有奇数个点，那么快指针此时也指向最后一个元素，如果有偶数个，那么fast.next是最后一个点
+3. 代码：
+```java
+class Solution {
+    public void reorderList(ListNode head) {
+        if(head == null) return;
+        ListNode dummy = new ListNode(0,null);
+        dummy.next = head;
+        
+        ListNode slow = head;
+        ListNode fast = head;
+        
+        //find middle and tail
+        while(fast != null && fast.next!=null && fast.next.next!=null){
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        if(fast.next != null){
+            fast = fast.next;
+        }
+        
+        //reverse from middle to tail
+        ListNode pre = slow;
+        ListNode cur = pre.next;
+        while(cur!=null){
+            ListNode temp = cur.next;
+            cur.next = pre;
+            pre = cur;
+            cur = temp;
+        }
+        slow.next = null;
+        
+        //get new list
+        ListNode start = dummy;
+        ListNode p1 = head;
+        ListNode p2 = fast;
+        while(p2!= slow){
+            start.next = p1;
+            start = p1;
+            p1 = p1.next;
+            start.next = p2;
+            start = p2;
+            p2 = p2.next;
+        }
+        if(p1 != p2){
+            start.next = null;
+        }
+    } 
+}
+```
+#### 3. 链表deep copy leetcode138. Copy List with Random Pointer
+https://leetcode.com/problems/copy-list-with-random-pointer/
+1. 题目：给予一个linkedlist，每个node的信息包含val,next以及一个随机的指针random，要求deep copy这个链表
+2. 思路：
+
+      本题最简单的思路就是以前的copy graph的思路，建立hash map存储相关对应点的信息，然鹅这样需要一个额外的O(n)空间来存储map，我们能否在const空间内完成呢？
+      
+      这里引出一个复制链表的O（1）空间办法：
+      1. 在每个点的后面，增加一个新的点，例如：1->2->3 变成1->1'->2->2'->3->3'
+      2. 每隔一个点进行操作，复制相关信息
+
+      做题的时候，在复制random的时候，如果random指向null，需要额外进行复制，用普通情况下的赋值语句会造成null pointer，具体请看程序代码
+3. 代码：
+```java
+/*
+// Definition for a Node.
+class Node {
+    int val;
+    Node next;
+    Node random;
+
+    public Node(int val) {
+        this.val = val;
+        this.next = null;
+        this.random = null;
+    }
+}
+*/
+class Solution {
+    public Node copyRandomList(Node head) {
+        //case edge
+        if(head == null){
+            return null;
+        }
+        
+        //copy node val and next
+        Node cop = head;
+        while(cop != null){
+            Node new_node = new Node(cop.val);
+            Node temp = cop.next;
+            cop.next = new_node;
+            new_node.next = temp;
+            cop = temp;
+        }
+        
+        //copy random;
+        cop = head;
+        while(cop != null){
+            if(cop.random != null){
+                cop.next.random = cop.random.next;
+            }
+            else{
+                cop.next.random = null;
+            }
+            cop = cop.next.next;
+        }
+        
+        //reform
+        Node new_head = head.next;
+        while(head != null && head.next.next != null){
+            Node temp = head.next.next;
+            head.next.next = head.next.next.next;
+            head.next = temp;
+            head = head.next;
+        }
+        head.next = null;
+        return new_head;
+    }
+}
+```
+#### 4. 链表排序 leetcode148. Sort List
+https://leetcode.com/problems/sort-list/
+1. 题目：给予一个链表head，要求sort这个链表，要求时间复杂度nlogn，空间const
+2. 思路：
+
+      排序算法nlogn一共有以下几种，我们分类讨论其优劣性及可行性：
+
+      1. merge sort：时间复杂度nlogn，空间上因为链表的merge不再需要额外的空间，因此可行
+      2. quick sort：时间复杂度nlogn~n²（一般认为是nlogn），空间上不需要额外空间，可行，链表中可以将switch的操作简化为从dummy开始重新排列
+
+      整体上思路与数列的排序无异，但是要注意，在找完终点之后，要将中点与后面断开，否则无法形成两个子链表，因此我们也需要先处理右半部分，否则断开中点之后，我们无法再找到右半部分的起始点
+
+3. 代码：merge sort版本
+```java
+class Solution {
+    public ListNode sortList(ListNode head) {
+        
+        if(head == null || head.next == null){
+            return head;
+        }
+        return mergeSort(head);
+    }
+    
+    private ListNode mergeSort(ListNode head){
+        if(head.next == null) 
+            return head;
+        ListNode mid = findMiddle(head);
+        ListNode right = mergeSort(mid.next);
+        mid.next = null;
+        ListNode left = mergeSort(head);
+        return merge(left, right);
+    }
+    
+    private ListNode merge(ListNode left,  ListNode right){
+        ListNode dummy = new ListNode(0);
+        ListNode temp = dummy;
+        while(left!=null && right!=null){
+            if(left.val > right.val){
+                temp.next = right;
+                right = right.next;
+            }
+            else{
+                temp.next = left;
+                left = left.next;
+            }
+            temp = temp.next;
+        }
+        if(left != null){
+            temp.next = left;
+        }
+        if(right != null){
+            temp.next = right;
+        }
+        return dummy.next;
+    }
+    
+    private ListNode findMiddle(ListNode head){
+        ListNode slow = head;
+        ListNode fast = head;
+        while(fast!=null && fast.next!=null && fast.next.next!=null){
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
+    }
+}
+```
       
