@@ -28,7 +28,9 @@ outline
 #### 4. rehashing
 1. 定义：当hash的size不够，无法满足数据的capacity时，进行的操作，将hash进行扩充
 2. 实现：将size扩充一倍，类似于vector
-3. 如何定义hash满了？（何时扩充？）：hash的饱和度：实际存储元素个数/总大小，当饱和度>= 0.1,说明需要rehashing
+3. 如何定义hash满了？（何时扩充？）：hash的饱和度：实际存储元素个数/总大小，当饱和度>= 0.1（经验值）,说明需要rehashing
+4. 缺点： 需要for循环所有已有的位置，因此应该尽量避免rehash，所以我们使用hash的时候，应该根据我们的需求事先定义一个size，从而避免rehashing
+
 ### 2. Heap
 
 
