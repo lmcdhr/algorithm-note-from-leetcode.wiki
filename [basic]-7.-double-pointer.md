@@ -1,19 +1,3 @@
-
----
-layout:     post
-title:      [basic]Double pointer
-subtitle:   two sum && partition
-date:       2020-04-01
-author:     lmcdhr
-header-img: img/LeetCode_Sharing.png
-catalog: true
-tags:
-    - Leetcode
-    - Double Pointer
-    - 九章基础班
-
----
-
 ## double pointer
 
 ## 1. 使用场景及题型
