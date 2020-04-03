@@ -5,7 +5,7 @@ outline
 2. heap的原理及性质
 3. 一些力扣栗子
 ```
-### 1. Hash
+## 1. Hash
 #### 1. hash table, hash map与hash set
 1. Hash Set: 实际是set，只存储key，只能查询是否存在某个数据
 2. Hash table 与 Hash Map: 二者都存储key value pair，但是hash table是多线程安全，因此使用多线程访问的时候需要使用hash table
@@ -31,6 +31,31 @@ outline
 3. 如何定义hash满了？（何时扩充？）：hash的饱和度：实际存储元素个数/总大小，当饱和度>= 0.1（经验值）,说明需要rehashing
 4. 缺点： 需要for循环所有已有的位置，因此应该尽量避免rehash，所以我们使用hash的时候，应该根据我们的需求事先定义一个size，从而避免rehashing
 
-### 2. Heap
+## 2. Heap
+#### 1. Heap的实现原理
+1. Heap的本质:一个二叉树，且根据堆的不同（最大堆，最小堆），父节点比两个子节点都大/小
+2. Heap的常用操作以及时间复杂度：
+    1. 增add：向二叉树中增加一个值，需要重新heapify，时间复杂度logn
+    2. 删remove：向二叉树中删除一个值，也需要heapify，时间复杂度logn
+    3. 推出poll：推出顶部元素（最大值或最小值），实际为直接推出root，然后根据左右结点关系重新更换root，时间复杂度O(1)
+#### 2. Heap的API：PriorityQueue
+1. 定义：Queue<?> queue = new Priority<?>();
+2. comparator函数的使用（重载）
+     1. PriorityQueue自动生成一个最小堆，如果需要一个最大堆，或者根据数据类型的不同替换大小对比关系，则需要重新定义comparator函数，这里给出一个栗子：
 
+```java
+class Solution {
+    
+    // 定义一个新的comparator：pointComparator，输入是int[]类型，返回数组中前两个元素平方和较大的一个
+    private Comparator<int[]> pointComparator = new Comparator<int[]>(){
+        public int compare(int[] left, int[]right){
+            return (right[0]*right[0]+right[1]*right[1])-(left[0]*left[0]+left[1]*left[1]);
+        }
+    };
+    
+    // 使用新的comparator定义一个priority queue，会按照之前规定的大小顺序来生成堆，例如：[1,3]会小于[2,2]
+    public void test(int K) {
+        Queue<int[]> queue = new PriorityQueue<int[]>(K,pointComparator);
+    }
+```
 
