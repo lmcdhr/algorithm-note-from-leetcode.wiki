@@ -147,6 +147,8 @@ class Solution {
     https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/
 
 #### 2. 老题新作 leetcode 305. Number of Islands II
+https://leetcode.com/problems/number-of-islands-ii/
+
 1. 题目：number of island I 是求出连接岛的数量，这次是将输入的数列看成是每次输入一个子数组，要求输出每次输入子数组后，对应的islands数量
 
 2. 思路：
@@ -246,6 +248,7 @@ class Solution {
 ### 2. Trie
 
 #### 1. 万恶之源 leetcode 208. Implement Trie (Prefix Tree)
+https://leetcode.com/problems/implement-trie-prefix-tree/
 
 1. 题目：实现一个trie树，要求实现insert， search 和 start with（prefix search）功能
 2. 思路：
@@ -364,3 +367,206 @@ class Trie {
  * boolean param_3 = obj.startsWith(prefix);
  */
 ```
+
+#### 2. leetcode 211. Add and Search Word - Data structure design
+https://leetcode.com/problems/add-and-search-word-data-structure-design/
+
+1. 题目：实现一个数据结构，能够存储单词并搜索，搜索时要求可以使用.作为万能符号（类似于正则搜索，例如b.d, ..p）
+2. 思路：
+
+     存储单词并且搜索，毫无疑问用trie，本题的难点在于对.的处理，不过思路也不难，只需要使用递归，对所有.所在的位置内，不为空的字母进行下一级搜索即可；我们递归是对单词中的字母依次向下处理，因此我们可知传入的参数是单词本身，我们所处的index，以及当前到达trie树的结点cur；递归的退出条件是到达单词末尾
+
+3. 代码：
+```java
+class TrieNode{
+    
+    TrieNode[] children;
+    boolean isFinished;
+    
+    public TrieNode(){
+        children = new TrieNode[26];
+        for(int i=0; i<26; i++){
+            children[i] = null;
+        }
+        isFinished = false;
+    }
+}
+
+public class WordDictionary {
+    
+    TrieNode root;
+    
+    public WordDictionary() {
+        root = new TrieNode();
+    }
+ 
+    public void addWord(String word) {
+        TrieNode cur = root;
+        char[] words = word.toCharArray();
+        for(int i=0; i<words.length; i++){
+            char w = words[i];
+            if(cur.children[w-'a'] != null){
+                cur = cur.children[w-'a'];
+            }else{
+                TrieNode newnode = new TrieNode();
+                cur.children[w-'a'] = newnode;
+                cur = newnode;
+            }
+        }
+        cur.isFinished = true;
+    }
+    
+    
+    public boolean search(String word) {
+        char[] words = word.toCharArray();
+        return find(0,words,root);
+    }
+    
+    private boolean find(int index, char[] words, TrieNode cur){
+
+        if(index == words.length){
+            return cur.isFinished;
+        }
+        char w = words[index];
+        if(w == '.'){
+            for(int i=0; i<26; i++){
+                if(cur.children[i] != null){
+                    if(find(index+1, words, cur.children[i]))
+                        return true;
+                }
+            }
+            return false;
+        }else if(cur.children[w - 'a'] != null){
+            return find(index+1, words, cur.children[w - 'a']);
+        }else{
+            return false;
+        }
+    }
+}
+
+/**
+ * Your WordDictionary object will be instantiated and called as such:
+ * WordDictionary obj = new WordDictionary();
+ * obj.addWord(word);
+ * boolean param_2 = obj.search(word);
+ */
+```
+
+#### 3. trie+dfs leetcode 212. Word Search II
+https://leetcode.com/problems/word-search-ii/
+
+1. 题目：给予一个二维char矩阵，以及一些单词，要求找出在二维矩阵中，从任意一点开始，向四个方向移动，可以找出的单词（就是实现圈词游戏）
+
+2. 思路：
+ 
+    本题最直观的思路是纯dfs和back tracking，从一个点出发，向四个方向dfs，每得到新的单词，就对比单词列表，查看是否有相同的，有的话记录结果；我们能否对这一过程进行优化呢？ 
+
+    trie树所解决的问题是更快捷的单词搜索，那么本题中有两个单词搜索过程，一个是从矩阵获得单词，一个是从单词列表进行比对，那么这两个过程我们可以使用trie优化吗？
+ 
+    1. 矩阵获得单词：我们知道trie树需要一个root点，从该点开始记录单词，即需要一个起始点，但是本题中，明确的说明可以从矩阵任意一点开始，如果我们要给矩阵创建trie树，我们一共需要(m*n)这么多颗树，因为每一个点都可能是起始点，这样并不能做到优化，反而弄巧成拙，因此我们不选择trie
+
+    2. 比对所获结果：单词列表内是一些单词，而我们搜索的话是每个单词从头至尾，符合我们之前两道题中创建trie的过程以及要求，使用trie树可以比简单的遍历更快；即使使用hash，我们已经提过了trie空间上更好，因此我们选择trie优化这一部分
+
+    之后便是实现代码，我们从矩阵的每一个点开始dfs+backtracking，每获得一个单词，丢入trie进行搜索；本题时间复杂度非常tricky，这里不做讨论，感兴趣的同学可以去leetcode看大佬的解答
+
+3. 代码：
+```java
+class TrieNode{
+    TrieNode[] children;
+    boolean isFinished;
+    public TrieNode(){
+        this.children = new TrieNode[26];
+        for(int i=0; i<26; i++){
+            this.children[i] = null;
+        }
+        this.isFinished = false;
+    }
+}
+
+class Solution {
+    
+    Set<String> res;
+    TrieNode root;
+    int[][] directions = new int[][]{{0,1},{0,-1},{1,0},{-1,0}};
+    int[][] visited;
+    
+    public List<String> findWords(char[][] board, String[] words) {
+        res = new HashSet<String>();
+        if(board == null || board.length == 0 || words == null || words.length == 0){
+            return new ArrayList<String>();
+        }
+        root = new TrieNode();
+        visited = new int[board.length][board[0].length];
+        for(String word: words){
+            addNode(root,word);
+        }
+        searchWords(board);
+        return new ArrayList<String>(res);
+    }
+    
+    private void addNode(TrieNode cur, String word){
+        char[] w = word.toCharArray();
+        for(int i=0; i<w.length; i++){
+            if(cur.children[w[i] -'a'] != null){
+                cur = cur.children[w[i] -'a'];
+            }
+            else{
+                TrieNode newNode = new TrieNode();
+                cur.children[w[i] -'a'] = newNode;
+                cur = newNode;
+            }
+        }
+        cur.isFinished = true;
+    }
+    
+    private void searchWords(char[][] board){
+        String temp = "";
+        for(int i=0; i<board.length; i++){
+            for(int j=0; j<board[0].length; j++){
+                if(root.children[board[i][j]-'a'] != null){
+                    visited[i][j] = 1;
+                    dfs(i,j,board,root.children[board[i][j]-'a'],temp+board[i][j]);
+                    visited[i][j] = 0;
+                }
+            }
+        }
+    }
+    
+    private void dfs(int i, int j, char[][] board, TrieNode cur, String temp){
+        if(cur.isFinished == true){
+            res.add(temp);
+        }
+        if(isLast(cur)){
+            return;
+        }
+        for(int[] direction: directions){
+            int new_i = i+direction[0];
+            int new_j = j+direction[1];
+            if(new_i<0 || new_j<0 || new_i>=board.length || new_j>=board[0].length || visited[new_i][new_j] == 1){
+                continue;
+            }
+            char word = board[new_i][new_j];
+            if(cur.children[word-'a'] != null){
+                temp += word;
+                visited[new_i][new_j] = 1;
+                dfs(new_i, new_j, board, cur.children[word-'a'], temp);
+                temp = temp.substring(0,temp.length()-1);
+                visited[new_i][new_j] = 0;
+            }
+        }
+    }
+    
+    private boolean isLast(TrieNode cur){
+        for(int i=0; i<26; i++){
+            if(cur.children[i] != null){
+                return false;
+            }
+        }
+        return true;
+    }
+    
+}
+```
+
+4. 类似题型： leetcode 425. Word Squares
+https://leetcode.com/problems/word-squares/
