@@ -1,10 +1,24 @@
+---
+layout:     post
+title:      九章算法高级班：Data Structure IV
+subtitle:   Stack & Heap
+date:       2020-06-01
+author:     lmcdhr
+header-img: img/LeetCode_Sharing.png
+catalog: true
+tags:
+    - Leetcode
+    - Data Structure
+    - 九章高级班
+---
+
 ## Data Structure IV stack & heap
 
 ## 1. Heap的一点拓展
 
 之前的基础班中已经介绍了heap的使用，这里做一点简单的拓展
 
-### 1. Heap的优化数据结构: HashHeap与TreeSet 
+#### 1. Heap的优化数据结构: HashHeap与TreeSet 
 
 1. java的heap有自带的remove函数，该函数遍历所有数据并删除相关数据，因此时间复杂度O(n),如果需要频繁的删除操作，我们可以使用hashheap和treeset来代替priority queue，使得remove操作时间复杂度变为logn
 
@@ -12,19 +26,19 @@
 
 ## 2. stack
 
-### 1. 底层实现：
+#### 1. 底层实现：
 java中，stack继承于vector，而vector继承于抽象类list，因此stack在底层实际是用list来实现的
 
-### 2. 基本操作以及时间复杂度：
+#### 2. 基本操作以及时间复杂度：
 1. push：向栈顶增加一个元素，O(1)
 2. pop: 推出栈顶元素,O(1)
 3. peek: 查看栈顶元素,O(1)
 
-### 3. 单调栈
+#### 3. 单调栈
 1. 引出：在实际应用中，我们需要求一种问题：找到在一组数据中，某个数据的左边和右边，第一个比他大/小的元素，这里我们使用单调栈进行维护
 2. 大致思路：找比他小的元素，维护一个递增栈，找更大的元素反之（具体实现请看下方的单调栈例题）
 
-### 4. stack与递归
+#### 4. stack与递归
 1. 很多递归都可以用stack来优化，比如dfs遍历树的时候，非recursion的写法就是使用stack，可以避免stack overflow的问题
 2. 但是两者的思路是不同的，dfs是自上往下，stack是自下向上，具体例子可以看最后一道例题
 
@@ -146,7 +160,7 @@ class Cell{
 
 class Solution {
     
-    private final int[][] directions = new int[][]{{0,1},{0,-1},{1,0},{-1,0}};
+    private final int[][] directions = ;
     
     private Comparator<Cell> cellComparator = new Comparator<Cell>(){
         public int compare(Cell cell1, Cell cell2){
