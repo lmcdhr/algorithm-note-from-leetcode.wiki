@@ -28,7 +28,21 @@
 
 ## 3. 背包类DP
 
-#### 1. 
+#### 1. 题目类型
+
+   题如其名，是一种让我们拼多多的题，例如使用数组内的元素加和组成一个更大的数字，就像给予一个指定大小的背包，有给予一些固定大小的物品，让我们尽量填满背包；题目的问题大多是问能不能填满，尽可能填满的最大值，填满背包的不同种方式等等
+
+#### 2. 解题思路
+
+   这种类型的问题的解题思路依据DP的基本思路，从最简单状态开始考虑，随后逐步递进，每一步考虑的方法是是否要选用当前的元素：例如我们有一个容积为9的背包，数组中第三个元素为4，那么我们处理dp[3][9]时，有两种可能：选取4或者跳过4，如果选取4，那么我们需要之前的两个元素填满大小为5的容积，以保证能填满9，于是问题就变成了dp[3-1][9-4]=dp[2][5]，如果不用这个4，那么我们需要前面的两个元素独自填满9，问题就变成了dp[3-1][9]=dp[2][9]。
+
+   由此我们可以看出这类问题的解题思路：定义一个dp矩阵，横向是背包的不同可能的容积，纵向是物品的大小，这里要注意，我们需要额外留出一行一列，因为无论是背包还是物品，都可能为0，因此矩阵的维度为[物品数组.length+1][背包容积+1]，随后根据题意进行初始化，一般是填满第一行和第一列，随后开始根据之前的思路进行推导，分为取用当前元素和弃用当前元素
+
+   这类问题有不同的问法，有的是问能不能填满；有的是问有多少种办法填满；还可能是让你尽可能填满，问最大能装多少。因此根据不同的题意，我们矩阵中应该填入不同的元素，一般是boolean或者int
+
+#### 0-1背包和0-n背包
+ 
+   这类问题分为两类：0-1背包和0-n背包问题，0-1背包就是每种物品非0即1，取或者不取，取也只能取一次；0-n背包是不但可以取，还可以取若干次。因此我们处理问题的时候，这两种有一些不同，区别在于0-1背包我们递归的时候只需要考虑取或者不取即可，但是0-n的话，我们需要写一个while循环，例如当前处理的元素价值是3，背包容积是10，那么我们需要while循环遍历3这个元素被取了0次到3次这4种情况，因为只有这四种情况是有意义的，可能填满背包的情况
 
 ## 4. 栗子
 
@@ -413,4 +427,217 @@ class Solution {
     }
 }
 ```
-   
+
+### 3. 背包类DP
+
+#### 直白的0-1背包 lintcode 92. Backpack
+
+https://www.lintcode.com/problem/backpack/description
+
+1. 题目：
+
+   给予一个数组，代表每个物品的体积，给予一个size，代表背包的容积，现在问能否使用数组内的物品组合以填满背包 
+
+2. 思路：
+
+   非常直白的背包问题，每个物品最多只可以取1次，因此是0-1背包，我们使用背包dp的标准解答方法：
+   1. 因为题目问能不能，因此定义一个boolean矩阵，维度是物品数组.length+1 * 背包容积+1，dp[i][j]的含义是使用前i个物品，是否可能填满容积为j的背包
+   2. 初始化第一行第一列(选用0个物品或者背包容积为0)，背包容积为0的话，不选物品就可以达到要求填满背包，因此第一列初始化为true，但是如果背包容积非0，但是却没有物品，那么无论如何不能填满，因此第一行除了第一个元素以外的其他元素为false
+   3. 随后开始推导，根据我们之前的思路，取用或者不取用，可以得出方程：
+```
+dp[i][j] = dp[i-1][j-nums[i-1]] || dp[i-1][j] 
+```  
+   4. 我们最后的结果是容积为size的时候，使用所有的物品能否填满，于是返回dp[nums.length][size]即可
+
+3. 代码：
+
+```java
+public class Solution {
+    /**
+     * @param m: An integer m denotes the size of a backpack
+     * @param A: Given n items with size A[i]
+     * @return: The maximum size
+     */
+    public int backPack(int m, int[] A) {
+        // write your code here
+        int sum = 0;
+        for(int a: A){
+            sum += a;
+        }
+        if(m > sum){
+            return sum;
+        }
+        
+        int n = A.length;
+        boolean[][] dp = new boolean[n+1][m+1];
+        for(int i=0; i<n+1; i++){
+            dp[i][0] = true;
+        }
+        
+        for(int i=1; i<n+1; i++){
+            for(int j=1; j<m+1; j++){
+                if(j >= A[i-1]){
+                    dp[i][j] = dp[i-1][j-A[i-1]] || dp[i-1][j];
+                }else{
+                    dp[i][j] = dp[i-1][j];
+                }
+            }
+        }
+        
+        for(int j=m; j>=0; j--){
+            for(int i=0; i<n+1; i++){
+                if(dp[i][j]){
+                    return j;
+                }
+            }
+        }
+        
+        return 0;
+    }
+}
+```
+
+#### 0-1背包马甲题 leetcode 416. Partition Equal Subset Sum && leetcode 322. Coin Change
+
+https://leetcode.com/problems/partition-equal-subset-sum/
+
+https://leetcode.com/problems/coin-change/
+
+1. 题目：
+
+   416： 给予一个数组，现要求求出是否可能将数组分成两部分（可以不连续，任意pick元素即可），使得两部分的加和相等
+   322： 给予一个数组，代表硬币的值，现在给予一个价值，要求求出最少多少枚硬币可以正好组成（每个硬币最多取一次）这个价值
+
+2. 思路：
+
+   这两道题很难看出是背包的马甲题，不过我们仔细思考，0-1背包是用不同的元素来填满指定的size，那么416其实看能不能用一些元素填满sum/2，322是将上一题背包的能否boolean变量变成int型的路径长度，思路是不变的；两个问题一个是改变了问法，一个是改变了要求的东西，其实都是0-1背包
+
+   416我们只需要先预处理数组的sum(羡慕python)，先查看是否是偶数，如果是奇数，那么无论如何不能平分，直接false，如果是偶数，就继续按照上一题的思路处理，最后遍历一下dp矩阵最后一列（保证能组成sum/2），如果有一个为true即可
+
+   322主要在于改变dp矩阵的意义，之前是能不能，现在是路径长度（硬币数量），那么需要在取或者不取当前元素中选择较小的一个就可以了，我们可以先将矩阵初始化为一个很大的值，第一列根据题意初始化为0（如果需要的价值为0，那么需要0个硬币可以满足条件），之后根据新的思路往下递归，直至最后，如果发现最后一个元素dp[coins.length][amount]是那个很大的值，说明没有更新，也就是说明无法组成这个值，因此返回-1，如果是小于初始值，那么说明有路径可以到达，直接将结果return即可。下面的代码中我将二维数组优化为一维，因此每一列只需要保存一个最小值就行了，其他值在今后的递归中用不到
+
+3. 代码：
+
+```java
+class Solution {
+    
+    public int coinChange(int[] coins, int amount) {
+        
+        if(amount == 0)
+            return 0;
+        if(coins == null || coins.length == 0)
+            return -1;
+        
+        int m = coins.length;
+        int[] dp = new int[amount+1];
+        Arrays.fill(dp, amount+1);
+        
+        dp[0] = 0;
+        for(int i=1; i<amount+1; i++){
+            for(int j=0; j<m; j++){
+                if(coins[j] <= i){
+                    dp[i] = Math.min(dp[i], dp[i-coins[j]]+1);  
+                }
+            }
+        }
+        return dp[amount] > amount? -1:dp[amount];
+    }   
+}
+```
+
+#### 附带价值的0-1背包 lintcode 125. Backpack II
+
+https://www.lintcode.com/problem/backpack-ii/description
+
+1. 题目：
+
+   还是用物品塞满背包，但是现在每个物品不但有体积，还有价值，现在要求我们尽量塞满背包，并且要获得最大价值，求这个最大价值
+
+2. 思路：
+
+   新加了一个价值，很多小伙伴会机智的使用贪心，即求出物品单位体积的价值，那么一直用单位体积价值最大的物品填满背包就可以了，这当然是错的，反例自己找吧，很好找的；我们还是使用DP，我们需要更改dp矩阵的意义，变为前i个物品**尽量**填满j的容积，可获得的最大价值，听起来像三维，其实二维就可以了
+
+   这里我们需要分开讨论一下，如果当前物品的体积比要填的体积还大，那么这个物品必不可能被使用，那么直接继承上一步中的结果即可，如果比要填的体积小，那么他可以被选用，我们根据使用当前物品或者不使用来求出更大的价值，填入矩阵中
+
+   本题有一个看似吓人的点是让我们尽量填满，可以不填满，不过其实这与恰好填满并没有本质区别，我们直接继承上一行的结果，其实就是一种尽量填满的体现，并不需要额外的处理
+
+3. 代码：
+
+```java
+public class Solution {
+    /**
+     * @param m: An integer m denotes the size of a backpack
+     * @param A: Given n items with size A[i]
+     * @param V: Given n items with value V[i]
+     * @return: The maximum value
+     */
+    public int backPackII(int m, int[] A, int[] V) {
+        // write your code here
+        int n = A.length;
+        int[][] dp = new int[n+1][m+1];
+        
+        for(int i=1; i<n+1; i++){
+            for(int j=1; j<m+1; j++){
+                if(j >= A[i-1]){
+                    dp[i][j] = Math.max(dp[i-1][j], dp[i-1][j-A[i-1]] + V[i-1]);
+                }else{
+                    dp[i][j] = dp[i-1][j];
+                }
+            }
+        }
+        
+        return dp[n][m];
+    }
+}
+```
+
+#### 直白的0-n背包 lintcode 
+
+https://www.lintcode.com/problem/backpack-iv/description
+
+1. 题目：
+
+   还是塞满背包，不过现在一个物品可以选用若干次，求一共有多少种填满背包的可能
+
+2. 思路：
+
+   根据我们之前的讲解，0-n背包与0-1的不同在于需要一个额外的while循环来遍历当前物品可能的被取用数量，那么本题的大致思路为：dp中元素的定义为前i个元素填满j的可能组合数量，初始化过后，按照之前的遍历思路来走，每到一个新的j，我们使用while循环，看当前的j能装下多少个nums[i-1]，每次循环我们根据将之前的结果加入到当前的位置上来，就能得出新的位置有多少种可能组合了，新的状态转换方程为：
+```
+while(j-k*nums[i-1] > 0 for k++ from 0)
+   dp[i][j] += dp[i-1][j-nums[i-1]*k]
+```
+
+   我们可以看到，本题不用分取或者不取的情况了，因为我们k=0的时候其实就是不取，两者合为一体了，最后我们返回dp[物品.length][size]即可
+
+3. 代码：
+
+```java
+public class Solution {
+    /**
+     * @param nums: an integer array and all positive numbers, no duplicates
+     * @param target: An integer
+     * @return: An integer
+     */
+    public int backPackIV(int[] nums, int target) {
+        // write your code here
+        int m = nums.length;
+        int[][] dp = new int[m+1][target+1];
+        for(int i=0; i<m+1; i++){
+            dp[i][0] = 1;
+        }
+        
+        for(int i=1; i<m+1; i++){
+            for(int j=1; j<target+1; j++){
+                int k=0;
+                while(j-nums[i-1]*k >= 0){
+                    dp[i][j] += dp[i-1][j-nums[i-1]*k];
+                    k++;
+                }
+            }
+        }
+        
+        return dp[m][target];
+    }
+}
+```
+
