@@ -36,8 +36,7 @@ outline
 1. Heap的本质:一个二叉树，且根据堆的不同（最大堆，最小堆），父节点比两个子节点都大/小
 2. Heap的常用操作以及时间复杂度：
     1. 增add：向二叉树中增加一个值，需要重新heapify，时间复杂度logn
-    2. 删remove：向二叉树中删除一个值，也需要heapify，时间复杂度logn
-    3. 推出poll：推出顶部元素（最大值或最小值），实际为直接推出root，然后根据左右结点关系重新更换root，时间复杂度O(1)
+    2. 删除顶部元素poll：推出顶部元素（最大值或最小值），实际为直接推出root，然后根据左右结点关系重新更换root，时间复杂度logn
 #### 2. Heap的API：PriorityQueue
 1. 定义：Queue<?> queue = new Priority<?>();
 2. comparator函数的使用（重载）
